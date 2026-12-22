@@ -125,7 +125,7 @@ for (const width of [390, 900, 1211]) {
 }
 
 test("la línea de tiempo no se encima con el grafo", async ({ page, isMobile }) => {
-  if (!isMobile) await page.setViewportSize({ width: 1211, height: 908 });
+  if (!isMobile) await page.setViewportSize({ width: 1024, height: 768 });
   await page.getByRole("button", { name: "Ejecutar", exact: true }).click();
   const timeline = (await page.locator(".timeline").boundingBox())!;
   const graph = (await page.locator(".graph").boundingBox())!;
