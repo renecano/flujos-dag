@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Background, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow, type Edge,
+  Background, Controls, MarkerType, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type Edge,
 } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createDemoAgent } from "@/lib/engine/demo-agent";
@@ -68,8 +68,10 @@ function StudioInner() {
   const [vertical, setVertical] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const graph = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const { fitView } = useReactFlow();
+  const measured = useNodesInitialized();
 
   const running = run.phase === "running";
   const problems = useMemo(() => validateFlow(flow), [flow]);
@@ -104,6 +106,22 @@ function StudioInner() {
     update();
     narrow.addEventListener("change", update);
     return () => narrow.removeEventListener("change", update);
+  }, [refit]);
+
+  // El primer ajuste tiene que esperar a que los pasos tengan tamaño.
+  useEffect(() => {
+    if (measured) refit();
+  }, [measured, refit]);
+
+  useEffect(() => {
+    let width = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry!.contentRect.width);
+      if (next !== width) refit();
+      width = next;
+    });
+    observer.observe(graph.current!);
+    return () => observer.disconnect();
   }, [refit]);
 
   useEffect(() => {
@@ -384,12 +402,11 @@ function StudioInner() {
             {run.retries > 0 && ` · ${run.retries} ${run.retries === 1 ? "reintento" : "reintentos"}`}
           </output>
         </div>
-        <div className="graph">
+        <div className="graph" ref={graph}>
           <ReactFlow
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
-            fitView
             fitViewOptions={{ padding: 32, maxZoom: 1 }}
             minZoom={0.2}
             nodesDraggable={!running}

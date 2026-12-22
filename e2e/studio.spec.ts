@@ -102,3 +102,24 @@ test("el modo real está cerrado sin configuración", async ({ request }) => {
   expect((await request.post("/api/plan", { data: { description: "junta algo" } })).status()).toBe(503);
   expect((await request.post("/api/node", { data: {} })).status()).toBe(503);
 });
+
+for (const width of [390, 900, 1211]) {
+  test(`el grafo cabe completo si la ventana pasa a ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 908 });
+    await page.reload();
+    await expect(page.locator(".step")).toHaveCount(5);
+    await page.waitForTimeout(500);
+    await page.setViewportSize({ width, height: 908 });
+    await expect(async () => {
+      const graph = (await page.locator(".graph").boundingBox())!;
+      const steps = await page.locator(".step").all();
+      expect(steps).toHaveLength(5);
+      for (const step of steps) {
+        const box = (await step.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(graph.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(graph.x + graph.width);
+        expect(box.y + box.height).toBeLessThanOrEqual(graph.y + graph.height);
+      }
+    }).toPass({ timeout: 4000 });
+  });
+}

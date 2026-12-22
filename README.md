@@ -2,7 +2,7 @@
 
 Describes un proceso en español, por ejemplo «cada lunes junta mis pendientes, investiga cada uno y mándame un resumen», y la aplicación lo convierte en un DAG (grafo dirigido acíclico). Cada nodo es un paso y las flechas marcan qué depende de qué. Puedes corregir el grafo a mano y ejecutarlo.
 
-Demo: <https://flujos-dag-renecanof-gmailcoms-projects.vercel.app>
+Demo: <https://flujos-dag.vercel.app>
 
 ![Un flujo en ejecución, en espera de una aprobación](docs/captura.png)
 
@@ -101,5 +101,3 @@ npm run test:e2e                        # navegador, en escritorio y móvil
 ## Desplegar en Vercel
 
 Importa el repositorio en Vercel. Detecta Next.js y no necesita configuración. Sin variables de entorno queda en modo demo. Cada cambio en `main` se despliega solo.
-
-Vercel protege los proyectos nuevos y pide iniciar sesión para verlos. Para que la demo sea pública, desactiva Vercel Authentication en Settings → Deployment Protection.
