@@ -85,13 +85,13 @@ code, .mono { font-family: var(--mono); font-size: 0.8em; }
 }
 .notice button { background: none; border-color: currentColor; flex: none; }
 
-.canvas { grid-area: canvas; display: flex; flex-direction: column; min-width: 0; }
+.canvas { grid-area: canvas; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px; }
 .toolbar output { margin-left: auto; font-weight: 600; }
 .toolbar output[data-phase="done"] { color: var(--done); }
 .toolbar output[data-phase="running"] { color: var(--running); }
 .toolbar output[data-phase="incomplete"] { color: var(--failed); }
-.graph { flex: 1; min-height: 360px; }
+.graph { flex: 1; min-height: 0; }
 
 .react-flow { --xy-background-color: var(--paper); --xy-edge-stroke: var(--muted); --xy-background-pattern-color: var(--line); }
 .react-flow__edge.edge-done { --xy-edge-stroke: var(--done); }
