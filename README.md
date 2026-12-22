@@ -1,103 +1,103 @@
-# Flujos: de una frase a un grafo de agentes
+# Flujos: from a sentence to a graph of agents
 
-Describes un proceso en español, por ejemplo «cada lunes junta mis pendientes, investiga cada uno y mándame un resumen», y la aplicación lo convierte en un DAG (grafo dirigido acíclico). Cada nodo es un paso y las flechas marcan qué depende de qué. Puedes corregir el grafo a mano y ejecutarlo.
+You describe a process in Spanish, for example "cada lunes junta mis pendientes, investiga cada uno y mándame un resumen" (every Monday gather my to-dos, research each one and send me a summary), and the app turns it into a DAG (directed acyclic graph). Each node is a step and the arrows mark what depends on what. You can correct the graph by hand and run it.
 
 Demo: <https://flujos-dag.vercel.app>
 
-![Un flujo en ejecución, en espera de una aprobación](docs/captura.png)
+![A running flow, waiting for an approval](docs/captura.png)
 
-## Qué hace
+## What it does
 
-- Crea el grafo a partir del texto, con su horario si lo mencionas.
-- Permite añadir, borrar, mover y conectar pasos. No deja formar ciclos.
-- Corre a la vez los pasos que no dependen entre sí, con un máximo de cuatro agentes simultáneos.
-- Reintenta los pasos que fallan, con esperas cada vez más largas. Si un agente trabaja sobre una lista, repite solo el elemento que falló.
-- Se detiene en los nodos de aprobación hasta que una persona decide. Un rechazo detiene esa rama; las demás siguen.
-- Permite retomar una ejecución incompleta sin repetir lo que ya terminó.
-- Dibuja una línea de tiempo con cada intento.
+- Creates the graph from the text, with its schedule if you mention one.
+- Lets you add, delete, move and connect steps. It does not allow cycles.
+- Runs steps that don't depend on each other at the same time, with a maximum of four simultaneous agents.
+- Retries failed steps, waiting longer each time. If an agent is working through a list, it repeats only the item that failed.
+- Stops at approval nodes until a person decides. A rejection stops that branch; the others continue.
+- Lets you resume an incomplete run without repeating what already finished.
+- Draws a timeline with every attempt.
 
-## Modo demo y modo real
+## Demo mode and real mode
 
-| | Demo (por defecto) | Real |
+| | Demo (default) | Real |
 |---|---|---|
-| Crear el grafo | Reglas escritas para español | Claude |
-| Agentes | Simulados: tardan un poco y devuelven un texto marcado `[Simulado]` | Claude, con búsqueda web si el paso la pide |
-| Costo | Ninguno | Consume saldo de tu cuenta de Anthropic |
+| Creating the graph | Rules written for Spanish | Claude |
+| Agents | Simulated: they take a moment and return a text marked `[Simulado]` | Claude, with web search if the step asks for it |
+| Cost | None | Uses credit from your Anthropic account |
 
-El motor es el mismo en los dos modos: el orden, el paralelismo, los reintentos y las aprobaciones son reales también en la demo.
+The engine is the same in both modes: the ordering, parallelism, retries and approvals are real in the demo too.
 
-El modo real se activa con dos variables de entorno en el servidor:
+Real mode is turned on with two environment variables on the server:
 
-| Variable | Para qué sirve |
+| Variable | What it is for |
 |---|---|
-| `ANTHROPIC_API_KEY` | Clave de la API. Solo la usa el servidor, nunca llega al navegador. |
-| `APP_ACCESS_CODE` | Código que pide la página para usar Claude. Sin él, el modo real no se activa, para que un visitante no gaste tu saldo. |
+| `ANTHROPIC_API_KEY` | API key. Only the server uses it; it never reaches the browser. |
+| `APP_ACCESS_CODE` | Code the page asks for in order to use Claude. Without it, real mode stays off, so a visitor can't spend your credit. |
 
-> El modo real tiene pruebas con respuestas falsas de la API. Todavía no se ha probado con una clave verdadera.
+> Real mode is tested with fake API responses. It has not yet been tested with a real key.
 
-El modelo es `claude-opus-5-6` y se cambia en `lib/server/claude.ts`. Este modelo requiere que la organización acepte 30 días de retención de datos. Si rechaza una petición, la API la repite con otro modelo permitido (`fallbacks: "default"`).
+The model is `claude-opus-5-6` and can be changed in `lib/server/claude.ts`. This model requires the organization to accept 30-day data retention. If it refuses a request, the API repeats it with another allowed model (`fallbacks: "default"`).
 
-## Usarlo en tu computadora
+## Use it on your computer
 
-Necesitas Node 22 o posterior.
+You need Node 22 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abre <http://localhost:3000>. Para el modo real, copia `.env.example` a `.env.local` y llena las dos variables.
+Open <http://localhost:3000>. For real mode, copy `.env.example` to `.env.local` and fill in both variables.
 
-## Ejecutarlo según un horario
+## Run it on a schedule
 
-La página ejecuta un flujo cuando pulsas Ejecutar; no lo programa. Para que corra solo, expórtalo desde la página y usa el comando:
+The page runs a flow when you press Ejecutar (run); it does not schedule it. To have it run on its own, export it from the page and use the command:
 
 ```bash
-npm run flow -- examples/pendientes-del-lunes.json --demo              # agentes simulados
-npm run flow -- examples/pendientes-del-lunes.json --out resumen.md    # con Claude
+npm run flow -- examples/pendientes-del-lunes.json --demo              # simulated agents
+npm run flow -- examples/pendientes-del-lunes.json --out resumen.md    # with Claude
 ```
 
-Con Claude hace falta `ANTHROPIC_API_KEY`. En una terminal, el comando pregunta en cada aprobación. Sin terminal la rechaza, salvo que uses `--yes`. Termina con código 1 si algún paso no se completó.
+With Claude you need `ANTHROPIC_API_KEY`. In a terminal, the command asks at each approval. Without a terminal it rejects it, unless you use `--yes`. It exits with code 1 if any step was not completed.
 
-El campo `schedule.cron` del archivo trae la expresión para tu programador. En GitHub Actions, por ejemplo, el cron usa UTC de forma predeterminada:
+The file's `schedule.cron` field has the expression for your scheduler. In GitHub Actions, for example, cron uses UTC by default:
 
 ```yaml
 on:
   schedule:
-    - cron: "0 15 * * 1" # lunes a las 9:00 en Ciudad de México
+    - cron: "0 15 * * 1" # Mondays at 9:00 in Mexico City
 ```
 
-## Límites
+## Limits
 
-- Los pasos de entrega muestran el resultado. No envían correos ni publican en otros servicios.
-- Los pasos de datos contienen el texto que tú pegas, un elemento por línea. No leen tu correo ni tus tareas. Al crear el grafo llevan datos de ejemplo.
-- La ejecución vive en la pestaña: si la cierras, se detiene. El grafo sí se guarda en el navegador.
-- Las reglas de la demo entienden verbos comunes en imperativo. Con frases complejas pueden equivocarse, y el grafo se corrige a mano.
-- Hasta 40 pasos por flujo y 25 elementos por lista.
+- Delivery steps show the result. They do not send emails or post to other services.
+- Data steps contain the text you paste, one item per line. They do not read your email or your tasks. When the graph is created they hold sample data.
+- The run lives in the tab: if you close it, it stops. The graph itself is saved in the browser.
+- The demo's rules understand common verbs in the imperative. They can get complex sentences wrong, and the graph is corrected by hand.
+- Up to 40 steps per flow and 25 items per list.
 
-## Cómo está hecho
+## How it is built
 
 ```
-lib/graph      esquema del flujo, validación, ciclos y acomodo
-lib/engine     motor de ejecución, agente simulado y agente real
-lib/planner    texto a grafo con reglas, y horarios
-lib/server     llamadas a Claude y control de acceso
-components     interfaz (React Flow)
-app/api        rutas del servidor
-cli            ejecución desde la terminal
+lib/graph      flow schema, validation, cycles and layout
+lib/engine     execution engine, simulated agent and real agent
+lib/planner    text to graph with rules, and schedules
+lib/server     calls to Claude and access control
+components     interface (React Flow)
+app/api        server routes
+cli            running from the terminal
 ```
 
-El motor (`lib/engine/run.ts`) no depende de la interfaz ni de un modelo: recibe una función que ejecuta un agente y otra que pide aprobación. Por eso lo comparten la página, el comando y las pruebas.
+The engine (`lib/engine/run.ts`) does not depend on the interface or on a model: it receives one function that runs an agent and another that asks for approval. That is why the page, the command and the tests share it.
 
-## Pruebas
+## Tests
 
 ```bash
 npm run typecheck
-npm test                                # motor, grafo, reglas y servidor
-npx playwright install chromium         # solo la primera vez
-npm run test:e2e                        # navegador, en escritorio y móvil
+npm test                                # engine, graph, rules and server
+npx playwright install chromium         # first time only
+npm run test:e2e                        # browser, on desktop and mobile
 ```
 
-## Desplegar en Vercel
+## Deploy to Vercel
 
-Importa el repositorio en Vercel. Detecta Next.js y no necesita configuración. Sin variables de entorno queda en modo demo. Cada cambio en `main` se despliega solo.
+Import the repository into Vercel. It detects Next.js and needs no configuration. Without environment variables it stays in demo mode. Every change to `main` deploys automatically.
