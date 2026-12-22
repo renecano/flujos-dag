@@ -1,0 +1,92 @@
+{
+  "name": "Junta mis pendientes, investiga cada uno y mándame un…",
+  "schedule": {
+    "cron": "0 9 * * 1",
+    "label": "Cada lunes a las 9:00"
+  },
+  "nodes": [
+    {
+      "id": "inicio",
+      "kind": "trigger",
+      "title": "Cada lunes a las 9:00",
+      "instructions": "",
+      "forEach": false,
+      "webSearch": false,
+      "retries": 0,
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "datos-1",
+      "kind": "input",
+      "title": "Junta mis pendientes",
+      "instructions": "Renovar el seguro del coche\nElegir proveedor de internet\nPlanear el viaje de marzo",
+      "forEach": false,
+      "webSearch": false,
+      "retries": 0,
+      "position": {
+        "x": 290,
+        "y": 0
+      }
+    },
+    {
+      "id": "agente-1",
+      "kind": "agent",
+      "title": "Investiga cada uno",
+      "instructions": "investiga cada uno",
+      "forEach": true,
+      "webSearch": true,
+      "retries": 2,
+      "position": {
+        "x": 580,
+        "y": 0
+      }
+    },
+    {
+      "id": "agente-2",
+      "kind": "agent",
+      "title": "Escribir resumen",
+      "instructions": "Con los resultados anteriores: mándame un resumen",
+      "forEach": false,
+      "webSearch": false,
+      "retries": 2,
+      "position": {
+        "x": 870,
+        "y": 0
+      }
+    },
+    {
+      "id": "entrega-1",
+      "kind": "output",
+      "title": "Mándame un resumen",
+      "instructions": "",
+      "forEach": false,
+      "webSearch": false,
+      "retries": 0,
+      "position": {
+        "x": 1160,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "inicio",
+      "to": "datos-1"
+    },
+    {
+      "from": "datos-1",
+      "to": "agente-1"
+    },
+    {
+      "from": "agente-1",
+      "to": "agente-2"
+    },
+    {
+      "from": "agente-2",
+      "to": "entrega-1"
+    }
+  ]
+}
